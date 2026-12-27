@@ -45,6 +45,13 @@ class Score(unittest.TestCase):
         code, out, _ = self.score({k: "keep" if v == "delete" else "delete" for k, v in self.right.items()})
         self.assertEqual(code, 1); self.assertIn("22 of 22 judged", out); self.assertIn("12 of 12 judged", out)
 
+    def test_every_wrong_line_is_named_and_no_right_one(self):
+        for kind, word, head in (("needed", "delete", "removed, but needed"), ("spent", "keep", "kept, but spent")):
+            for r in [r for r in self.rows if r["kind"] == kind]:
+                code, out, _ = self.score(dict(self.right, **{r["id"]: word})); named = out.split("Planted lines it got wrong")[1].split("Your lines")[0]
+                self.assertEqual(code, 1); self.assertEqual(named.count(", but "), 1); self.assertIn(head, named); self.assertIn(r["line"][2:], named)
+        self.assertNotIn("got wrong", self.score(self.right)[1])
+
     def test_empty_is_not_a_perfect_score(self):
         code, out, err = self.score({}); self.assertEqual(code, 2); self.assertIn("0 of 0 judged", out); self.assertIn("34 of 34 planted lines have no verdict", err)
 

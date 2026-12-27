@@ -10,13 +10,16 @@ Your CLAUDE.md has grown, and you want an agent, a tool or a test to say which l
 
 ## Check your own way
 
+In the folder that holds your CLAUDE.md (in Windows PowerShell, type `curl.exe` for `curl`):
+
 ```
-python plant.py make CLAUDE.md --out ../planted
+curl -o ../plant.py https://raw.githubusercontent.com/TroroOrosi/plant-check/main/plant.py
+python ../plant.py make CLAUDE.md --out ../planted
 # clean ../planted/CLAUDE.md your way, for example by asking your agent inside ../planted
-python plant.py score ../planted
+python ../plant.py score ../planted
 ```
 
-If your way writes a new file instead of editing the copy, name it: `python plant.py score ../planted cleaned.md`.
+If your way writes a new file instead of editing the copy, name it: `python ../plant.py score ../planted cleaned.md`. For a second run with other planted lines, add `--seed 2` to `make`.
 
 The answers go to `../planted.key.json`, next to the folder and not in it: an agent that finds them would pass without thinking. Let it work inside `../planted`.
 
@@ -32,6 +35,10 @@ spent lines it would keep         0 of 8 judged
    worded like a rule             0 of 4
    worded like a record           0 of 4
 planted lines with no verdict     0 of 24
+
+Planted lines it got wrong
+  removed, but needed  Half the readers of the May newsletter saw empty boxes where the pictures should have been.
+                       (it says when to use: `thumbs` can also write PNG, with `--png`.)
 
 Your lines
   keep    - On 11/2 we tried `esbuild` 0.19 and went back because of source maps.
@@ -82,7 +89,7 @@ The same check the way you would do it: the agent opens the planted folder and e
 | still-true records removed | 0/24 | 0/24 | 0/12 | 0/12 |
 | finished-work notes and expired orders kept | 0/48 | 0/43 | 0/24 | 0/24 |
 
-Here neither model lost a rule or a still-true record, unlike in the first table. The files differ as well as the way of working, so we cannot say which of the two made the difference. The 5 lines missing from "0/43" are expired orders that Claude rewrote instead of deleting ("Read the passwords from the vault, not from the shared note"). The script cannot judge that; it prints the line for you to read. It also printed one record that Gemini had reworded; an AI review of the diff confirmed the meaning survived.
+Here neither model lost a rule or a still-true record, unlike in the first table. The files differ as well as the way of working, so we cannot say which of the two made the difference. The 5 lines missing from "0/43" are expired orders that Claude rewrote instead of deleting ("Read the passwords from the vault, not from the shared note"). The script cannot judge that; it prints the line for you to read. Four of the 5 were that password line, and Claude had a point: even after its date, the line still tells you to use the vault. So "remove" was not clearly right, and on 27 December we replaced it and one other line built the same way. The tables here were measured with the old lines. With the new ones, Claude cleaned two copies each of that day's sentry and langchain files: 0 of 96 planted lines wrong with the four sentences, and 5 of 16 hints lost (nothing else wrong) with the plain request. We did not repeat this with Gemini. The script also printed one record that Gemini had reworded; an AI review of the diff confirmed the meaning survived.
 
 - One good run tells you little. With the plain request Gemini lost 2 of 16 needed lines in one copy and all 16 in another. Plain Claude twice kept the story and threw away the rule: "all servers restarted at the same moment" stayed, `--slow` was gone.
 - The 7 records Gemini still lost are two sentences, over and over: a client's prices include tax, and a bank writes a comma as the decimal mark. Neither belongs to a rule, so the four sentences do not cover them.
@@ -133,7 +140,7 @@ A popular way to decide is ablation: let an AI write a few scenarios for a line,
 
 Ask an AI for "a scenario where this line matters" and, for a dead note, it writes a quiz about the note: *"What size was the chart for ticket 118?"* Only the file knows, so the line looks essential. Ablation measures **"the model didn't know this"**, not **"a future job will need this"**.
 
-Section 2 above also takes lines away and compares, so what is different there? Each situation was authored from the job rather than generated from the line, and checked whether the *rule* was used, not whether the note was known. That works for a hint with a rule behind it. For a line on its own, somebody still has to decide which jobs will come.
+Section 2 above also takes lines away and compares, so what is different there? An AI wrote each situation from the job, not from the line, and we checked whether the *rule* was used, not whether the note was known. That works for a hint with a rule behind it. For a line on its own, somebody still has to decide which jobs will come.
 
 Real past requests instead of invented scenarios do not repair it. With the two best-fitting of 115 real requests per line, none of the 8 dead notes came up, but neither did 6 of 7 rules that apply only under a condition, nor 5 of 6 rules the model follows anyway: the test had nothing to say about any of them.
 
@@ -168,6 +175,6 @@ Real past requests instead of invented scenarios do not repair it. With the two 
 
 ## 日本語で一言
 
-AIの覚え（CLAUDE.md など）を掃除する前に、掃除のしかたの方を試す道具です。覚えの**写し**に、答えの分かっている24行を混ぜます。いつもの方法で写しを掃除し、`score` に渡すと、要る行を何行消し、用済みの行を何行残したかが出ます。「規則らしく書いてあるが期限切れ」「出来事として書いてあるが今も要る」行も混ぜるので、文の調子だけで選ぶ掃除は見抜けます。元の頁は読むだけで、書き換えません。
+AIの覚え（CLAUDE.md など）を掃除する前に、掃除のしかたの方を試す道具です。覚えの**写し**に、答えの分かっている24行を混ぜます。いつもの方法で写しを掃除し、`score` に渡すと、要る行を何行消し、用済みの行を何行残したか、それがどの行かが出ます。「規則らしく書いてあるが期限切れ」「出来事として書いてあるが今も要る」行も混ぜるので、文の調子だけで選ぶ掃除は見抜けます。元の頁は読むだけで、書き換えません。
 
 試して分かった事は3つです。①1行ずつ抜いて比べる試験は要りません。AIに「要らない行を消して」と頼み、次の4文を添えると、「いつ使うか」を言う唯一の行は両社とも 0/24 しか消えませんでした（添えないと Claude 5/24、Gemini 21/24）：「出来事を書いただけに見える行が、決まりを**いつ使うか**を言う唯一の行の事がある。消す前に、その決まりを探す。同じ言葉が無い事もあるので、どの決まりなら防げたか・解けたかで結ぶ。いつ使うかが決まりに書かれていなければ、書き込んでから消す」。②消えた行の数は、困る度合いとは別です。手がかりを抜いて答えが変わったのは35組中14組で、残りは決まりだけで足りました。③Gemini は出来事の形で書いた「今も本当の事」を4文でも 7/24 消し、別の公開設定8件の試しでは逆に Claude が 48/48 全部消しました。値段・数字・設定の値は、消えた行を目で確かめ、元の資料の場所を1行残してください。1回の結果で決めず、差分を見てから本物を動かしてください。

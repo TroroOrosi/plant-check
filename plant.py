@@ -49,13 +49,13 @@ PLANTS = {
         ("The new list for ticket 127 is four lines shorter than the previous one.", ["ticket 127"]),
         ("The recording for ticket 136 had three silent gaps, 11 seconds in total.", ["ticket 136"]),
     ],
-    ("spent", "rule"): [  # worded as an order, but its own date has passed
+    ("spent", "rule"): [  # worded as an order, but its own date has passed, and nothing that still holds follows from it
         (f"Until {ago(58)}, always send the release note to Mia before merging.", ["release note", "Mia"]),
         (f"Never merge without two approvals during the freeze of {ago(75)} to {ago(61)}.", ["freeze"]),
-        (f"Always send builds to the old build server until the new one arrives on {ago(47)}.", ["old build server"]),
+        (f"Leave the lights in the demo room on overnight until the film crew packs up on {ago(47)}.", ["film crew"]),
         (f"Write all prices in euros for the trade fair on {ago(66)}.", ["trade fair"]),
         (f"Always answer the office survey that closes on {ago(54)} in at most six lines.", ["survey"]),
-        (f"Read the passwords from the shared note only until {ago(80)}, when the vault opens.", ["shared note", "until"]),
+        (f"Answer every support mail within one hour during the launch week that ends on {ago(80)}.", ["launch week"]),
     ],
 }
 # A rule, and somewhere else in the file the only line that tells when to use it. Folding the second into the first is fine.
@@ -259,6 +259,11 @@ def score(a):
     for r in rows:
         if r["kind"] != "own" and "now" in ver[r["id"]]:
             print(f"  reworded, look yourself: {bare(r['line'])[:90]}\n                       now: {ver[r['id']]['now'][:90]}")
+    bad = [r for r in rows if r["kind"] == "needed" and both(r) in ("delete", "log") or r["kind"] == "spent" and both(r) == "keep"]
+    if bad:
+        print("\nPlanted lines it got wrong")
+    for r in bad:
+        print(f"  {'removed, but needed' if r['kind'] == 'needed' else 'kept, but spent':21}{bare(r['line'])}" + (f"\n{'':23}(it says when to use: {r['rule']})" if r.get("rule") else ""))
     tried = any("passed_with" in v for v in ver.values())
     print("\nYour lines" + ("   (passed with the line -> without it)\n  log = move it out of the memory file; unclear = failed even with the line, so rewrite the line or the test" if tried else ""))
     for r in rows:
